@@ -1,0 +1,46 @@
+import express, { urlencoded } from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
+import userRoute from "./route/user.route.js";
+import adminRoute from "./route/admin.route.js";
+
+const app = express();
+
+app.disable("x-powered-by");
+
+// Global middlewares
+app.use(express.json());
+app.use(urlencoded({ extended: true }));
+app.use(cookieParser());
+
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    credentials: true,
+    maxAge: 3600,
+  }),
+);
+
+// Request logger middleware
+app.use((req, res, next) => {
+  const start = Date.now();
+
+  res.on("finish", () => {
+    const duration = Date.now() - start;
+
+    console.log(
+      `${req.method} ${req.originalUrl} - ${res.statusCode} - ${duration}ms`,
+    );
+  });
+
+  next();
+});
+
+// Routes
+app.use("/api/v1/user", userRoute);
+app.use("/api/v1/admin", adminRoute);
+
+export default app;

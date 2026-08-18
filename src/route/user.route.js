@@ -15,6 +15,8 @@ router.route("/register-user").post(upload.single("avatar"), registerUser);
 router.route("/login-user").post(loginUser);
 router.route("/logout-user").post(verifyJWT, logoutUser);
 router.route("/profile").get(verifyJWT, getProfile);
-router.route("/update-profile").post(verifyJWT, updateProfile);
+router
+  .route("/update-profile")
+  .patch(verifyJWT, upload.single("avatar"), updateProfile);
 
 export default router;
