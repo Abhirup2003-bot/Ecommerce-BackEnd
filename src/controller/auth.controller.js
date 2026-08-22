@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
+import nodemailer from "nodemailer";
 
 const generateAccessTokenAndRefreshToken = async function (userId) {
   try {
@@ -206,6 +207,53 @@ const getAllUser = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse(200, users, "All users fetched successfully"));
 });
+
+const deleteUser = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  if (!id) {
+    throw new ApiError(401, "User id is required");
+  }
+
+  const deletedUser = await User.findByIdAndDelete(id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, {}, "User deleted successfully"));
+});
+
+const updateUser = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { role } = req.body;
+
+  if (!id) {
+    throw new ApiError(400, "User id is required");
+  }
+
+  if (!role) {
+    throw new ApiError(400, "Role is required");
+  }
+
+  const user = await User.findById(id);
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+    id,
+    { $set: { role } },
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, updatedUser, "User updated successfully"));
+});
+
 export {
   registerUser,
   loginUser,
@@ -213,4 +261,6 @@ export {
   getProfile,
   updateProfile,
   getAllUser,
+  deleteUser,
+  updateUser,
 };
