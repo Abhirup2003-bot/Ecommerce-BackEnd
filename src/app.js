@@ -4,6 +4,7 @@ import cors from "cors";
 
 import userRoute from "./route/user.route.js";
 import adminRoute from "./route/admin.route.js";
+import productRoute from "./route/product.route.js";
 
 const app = express();
 
@@ -42,5 +43,6 @@ app.use((req, res, next) => {
 // Routes
 app.use("/api/v1/user", userRoute);
 app.use("/api/v1/admin", adminRoute);
+app.use("/api/v1/products", productRoute);
 
 export default app;

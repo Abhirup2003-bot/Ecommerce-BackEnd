@@ -80,13 +80,7 @@ const createProduct = asyncHandler(async (req, res) => {
 const updateProduct = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
-  const {
-    name,
-    description,
-    price,
-    category,
-    stock,
-  } = req.body;
+  const { name, description, price, category, stock } = req.body;
 
   // 1. Find product
   const product = await Product.findById(id);
@@ -103,10 +97,7 @@ const updateProduct = asyncHandler(async (req, res) => {
     });
 
     if (existingProduct) {
-      throw new ApiError(
-        409,
-        "A product with this name already exists"
-      );
+      throw new ApiError(409, "A product with this name already exists");
     }
   }
 
@@ -141,9 +132,7 @@ const updateProduct = asyncHandler(async (req, res) => {
         const uploadedImage = await uploadOnCloudinary(file.path);
 
         if (!uploadedImage) {
-          throw new Error(
-            `Failed to upload image: ${file.originalname}`
-          );
+          throw new Error(`Failed to upload image: ${file.originalname}`);
         }
 
         uploadedImages.push({
@@ -158,10 +147,7 @@ const updateProduct = asyncHandler(async (req, res) => {
         await deleteFromCloudinary(image.publicId);
       }
 
-      throw new ApiError(
-        500,
-        "Failed to upload product images"
-      );
+      throw new ApiError(500, "Failed to upload product images");
     }
 
     // 5. Only after ALL new images uploaded successfully,
@@ -178,13 +164,9 @@ const updateProduct = asyncHandler(async (req, res) => {
   const updatedProduct = await product.save();
 
   // 8. Response
-  return res.status(200).json(
-    new ApiResponse(
-      200,
-      updatedProduct,
-      "Product updated successfully"
-    )
-  );
+  return res
+    .status(200)
+    .json(new ApiResponse(200, updatedProduct, "Product updated successfully"));
 });
 
 const deleteProduct = asyncHandler(async (req, res) => {
@@ -205,11 +187,131 @@ const deleteProduct = asyncHandler(async (req, res) => {
 });
 
 const getAllProducts = asyncHandler(async (req, res) => {
-  const products = await Product.find();
+  const { search, category, minPrice, maxPrice, sort } = req.query;
+
+  // Pagination
+  const page = Math.max(Number(req.query.page) || 1, 1);
+
+  const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 100);
+
+  const skip = (page - 1) * limit;
+
+  // MongoDB filter
+  const filter = {};
+
+  // Search
+  if (search) {
+    filter.$or = [
+      {
+        name: {
+          $regex: search,
+          $options: "i",
+        },
+      },
+      {
+        description: {
+          $regex: search,
+          $options: "i",
+        },
+      },
+    ];
+  }
+
+  // Category
+  if (category) {
+    filter.category = category;
+  }
+
+  // Price
+  if (minPrice || maxPrice) {
+    filter.price = {};
+
+    if (minPrice) {
+      filter.price.$gte = Number(minPrice);
+    }
+
+    if (maxPrice) {
+      filter.price.$lte = Number(maxPrice);
+    }
+  }
+
+  // Sorting
+  let sortOption = {
+    createdAt: -1,
+  };
+
+  switch (sort) {
+    case "price_asc":
+      sortOption = { price: 1 };
+      break;
+
+    case "price_desc":
+      sortOption = { price: -1 };
+      break;
+
+    case "name_asc":
+      sortOption = { name: 1 };
+      break;
+
+    case "name_desc":
+      sortOption = { name: -1 };
+      break;
+
+    case "oldest":
+      sortOption = { createdAt: 1 };
+      break;
+
+    case "newest":
+    default:
+      sortOption = { createdAt: -1 };
+  }
+
+  // Get products
+  const products = await Product.find(filter)
+    .sort(sortOption)
+    .skip(skip)
+    .limit(limit);
+
+  // Count filtered products
+  const total = await Product.countDocuments(filter);
+
+  const totalPages = Math.ceil(total / limit);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      {
+        products,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1,
+        },
+      },
+      "Products fetched successfully",
+    ),
+  );
+});
+
+const getProductById = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  if (!id) {
+    throw new ApiError(400, "Product id is required");
+  }
+
+  const product = await Product.findById(id);
+
+  if (!product) {
+    throw new ApiError(404, "Product not found");
+  }
 
   return res
     .status(200)
-    .json(new ApiResponse(200, products, "All products fetched successfully"));
+    .json(new ApiResponse(200, product, "Product fetched successfully"));
 });
 
-export { createProduct, updateProduct, deleteProduct, getAllProducts };
+export { createProduct, updateProduct, deleteProduct, getAllProducts,getProductById };
