@@ -19,7 +19,10 @@ app.use(cookieParser());
 
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL,
+    origin: [
+      "https://ecommerce-front-end-bice.vercel.app",
+      "http://localhost:5173",
+    ],
     allowedHeaders: ["Content-Type", "Authorization"],
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true,
