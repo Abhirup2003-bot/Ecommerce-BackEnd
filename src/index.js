@@ -1,4 +1,4 @@
-
+import "dotenv/config";
 
 import app from "./app.js";
 import dbConnect from "./dbConnect/dbConnect.js";
@@ -9,7 +9,7 @@ const startServer = async () => {
   try {
     await dbConnect();
 
-    app.listen(PORT, () => {
+    app.listen(PORT, "0.0.0.0", () => {
       console.log(`Server is running on port ${PORT}`);
     });
   } catch (error) {

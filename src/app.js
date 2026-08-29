@@ -7,6 +7,7 @@ import adminRoute from "./route/admin.route.js";
 import productRoute from "./route/product.route.js";
 import cartRoute from "./route/cart.route.js";
 
+console.log("FRONTEND_URL:", process.env.FRONTEND_URL);
 const app = express();
 
 app.disable("x-powered-by");
