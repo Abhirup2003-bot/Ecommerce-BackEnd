@@ -4,6 +4,8 @@ import app from "./app.js";
 import dbConnect from "./dbConnect/dbConnect.js";
 
 const PORT = process.env.PORT || 8000;
+console.log("NODE_ENV:", process.env.NODE_ENV);
+console.log("FRONTEND_URL:", process.env.FRONTEND_URL);
 
 const startServer = async () => {
   try {
