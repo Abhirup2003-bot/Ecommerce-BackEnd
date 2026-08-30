@@ -1,4 +1,4 @@
-import { Product } from "../model/product.model.js";
+import { Product } from "../models/product.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -314,4 +314,10 @@ const getProductById = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, product, "Product fetched successfully"));
 });
 
-export { createProduct, updateProduct, deleteProduct, getAllProducts,getProductById };
+export {
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  getAllProducts,
+  getProductById,
+};

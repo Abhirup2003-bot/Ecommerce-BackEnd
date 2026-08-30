@@ -1,5 +1,5 @@
-import { Cart } from "../model/cart.model.js";
-import { Product } from "../model/product.model.js";
+import { Cart } from "../models/cart.model.js";
+import { Product } from "../models/product.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -143,13 +143,9 @@ const updateCartItem = asyncHandler(async (req, res) => {
 const removeCartItem = asyncHandler(async (req, res) => {
   const { productId } = req.params;
 
-
-
   const cart = await Cart.findOne({
     user: req.user._id,
   });
-
-
 
   if (!cart) {
     throw new ApiError(404, "Cart not found");
@@ -166,8 +162,6 @@ const removeCartItem = asyncHandler(async (req, res) => {
   cart.items = cart.items.filter(
     (item) => item.product.toString() !== productId,
   );
-
- 
 
   await cart.save();
 

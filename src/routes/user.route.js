@@ -6,7 +6,7 @@ import {
   logoutUser,
   registerUser,
   updateProfile,
-} from "../controller/auth.controller.js";
+} from "../controllers/auth.controller.js";
 
 import { upload } from "../middleware/multer.middleware.js";
 import { verifyJWT } from "../middleware/verifyJWT.js";

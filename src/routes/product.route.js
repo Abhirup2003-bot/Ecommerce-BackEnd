@@ -5,7 +5,7 @@ import {
   getAllProducts,
   getProductById,
   updateProduct,
-} from "../controller/product.controller.js";
+} from "../controllers/product.controller.js";
 
 import { verifyJWT, checkRole } from "../middleware/verifyJWT.js";
 import { upload } from "../middleware/multer.middleware.js";

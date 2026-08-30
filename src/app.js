@@ -2,10 +2,10 @@ import express, { urlencoded } from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 
-import userRoute from "./route/user.route.js";
-import adminRoute from "./route/admin.route.js";
-import productRoute from "./route/product.route.js";
-import cartRoute from "./route/cart.route.js";
+import userRoute from "./routes/user.route.js";
+import adminRoute from "./routes/admin.route.js";
+import productRoute from "./routes/product.route.js";
+import cartRoute from "./routes/cart.route.js";
 
 console.log("FRONTEND_URL:", process.env.FRONTEND_URL);
 const app = express();

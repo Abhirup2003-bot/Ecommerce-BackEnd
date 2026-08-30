@@ -4,7 +4,7 @@ import {
   deleteUser,
   getAllUser,
   updateUser,
-} from "../controller/auth.controller.js";
+} from "../controllers/auth.controller.js";
 
 import { verifyJWT, checkRole } from "../middleware/verifyJWT.js";
 
