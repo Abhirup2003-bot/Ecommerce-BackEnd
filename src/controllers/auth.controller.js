@@ -226,14 +226,10 @@ const deleteUser = asyncHandler(async (req, res) => {
 
 const updateUser = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { role } = req.body;
+  const { name, email, role } = req.body;
 
   if (!id) {
     throw new ApiError(400, "User id is required");
-  }
-
-  if (!role) {
-    throw new ApiError(400, "Role is required");
   }
 
   const user = await User.findById(id);
@@ -242,9 +238,27 @@ const updateUser = asyncHandler(async (req, res) => {
     throw new ApiError(404, "User not found");
   }
 
+  const updateData = {};
+
+  if (name !== undefined) {
+    updateData.name = name;
+  }
+
+  if (email !== undefined) {
+    updateData.email = email;
+  }
+
+  if (role !== undefined) {
+    updateData.role = role;
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    throw new ApiError(400, "At least one field is required");
+  }
+
   const updatedUser = await User.findByIdAndUpdate(
     id,
-    { $set: { role } },
+    { $set: updateData },
     {
       new: true,
       runValidators: true,
