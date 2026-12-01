@@ -28,7 +28,7 @@ const userSchema = new Schema(
 
     avatar: {
       type: String,
-      required: true,
+      default: "",
     },
     refreshToken: {
       type: String,

@@ -43,23 +43,10 @@ const registerUser = asyncHandler(async (req, res) => {
     throw new ApiError(409, "User already exists");
   }
 
-  const avatarLocalPath = req.file?.path;
-
-  if (!avatarLocalPath) {
-    throw new ApiError(400, "Avatar is required");
-  }
-
-  const avatar = await uploadOnCloudinary(avatarLocalPath);
-
-  if (!avatar) {
-    throw new ApiError(500, "Failed to upload avatar");
-  }
-
   const newUser = await User.create({
     name,
     email,
     password,
-    avatar: avatar.secure_url,
   });
 
   const createdUser = await User.findById(newUser._id).select("-password");

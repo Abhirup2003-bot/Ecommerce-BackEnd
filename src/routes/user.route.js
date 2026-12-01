@@ -20,7 +20,7 @@ const router = Router();
 */
 
 // Register
-router.post("/register-user", upload.single("avatar"), registerUser);
+router.post("/register-user", registerUser);
 
 // Login
 router.post("/login-user", loginUser);

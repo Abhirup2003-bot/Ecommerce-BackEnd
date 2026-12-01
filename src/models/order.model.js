@@ -1,7 +1,7 @@
-import mongoose ,{Schema,model} from "mongoose";
+import mongoose, { Schema, model } from "mongoose";
 const orderItemSchema = new Schema(
   {
-    product:{ 
+    product: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Product",
       required: true,
@@ -28,7 +28,7 @@ const orderItemSchema = new Schema(
       required: true,
     },
   },
-  { _id: false }
+  { _id: false },
 );
 
 const orderSchema = new mongoose.Schema(
@@ -86,17 +86,37 @@ const orderSchema = new mongoose.Schema(
       enum: [
         "PENDING",
         "CONFIRMED",
+        "PROCESSING",
         "SHIPPED",
         "DELIVERED",
         "CANCELLED",
       ],
       default: "PENDING",
     },
+
+    paymentMethod: {
+      type: String,
+      enum: ["DEMO_UPI", "DEMO_CARD", "COD"],
+      required: true,
+    },
+
+    paymentStatus: {
+      type: String,
+      enum: ["PENDING", "SUCCESS", "FAILED", "CANCELLED"],
+      default: "PENDING",
+    },
+
+    stockRestored: {
+      type: Boolean,
+      default: false,
+    },
   },
 
   {
     timestamps: true,
-  }
+  },
 );
 
-const Order = model("Order",orderSchema);
+const Order = model("Order", orderSchema);
+
+export { Order };
